@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import Link from "next/link";
 import type { Game } from "@/lib/games";
 import { saveScore } from "@/lib/saved-scores";
+import { insertScore } from "@/lib/supabase/scores";
 import type { RocasStats } from "@/lib/rocas/engine";
 import { useSession } from "@/components/session-provider";
 import { RocasCanvas } from "@/components/rocas-canvas";
@@ -41,7 +42,11 @@ export function GamePlayer({ game }: { game: Game }) {
   const [arenaLevel, setArenaLevel] = useState(1);
   // null = sin editar: se usa el usuario de la sesión (o INVITADO)
   const [nameEdit, setNameEdit] = useState<string | null>(null);
-  const [saved, setSaved] = useState<"idle" | "ok" | "fail">("idle");
+  const [saved, setSaved] = useState<"idle" | "ok" | "local" | "fail">("idle");
+  const [saving, setSaving] = useState(false);
+  // Bloqueo síncrono contra doble clic y marca de la partida en curso
+  const savingRef = useRef(false);
+  const runRef = useRef(0);
 
   const name = nameEdit ?? user?.name ?? "INVITADO";
   const level = Arena ? arenaLevel : Math.floor(score / 2500) + 1;
@@ -62,17 +67,33 @@ export function GamePlayer({ game }: { game: Game }) {
     setPaused(false);
     setOver(false);
     setSaved("idle");
+    setSaving(false);
+    runRef.current += 1;
     setRunId((r) => r + 1);
   };
 
-  const save = () => {
-    const ok = saveScore({
+  const save = async () => {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    const run = runRef.current;
+    const finalName = name.trim() || "INVITADO";
+    const local = saveScore({
       game: game.id,
       score,
-      name: name.trim() || "INVITADO",
+      name: finalName,
       at: Date.now(),
     });
-    setSaved(ok ? "ok" : "fail");
+    const remote = await insertScore({
+      gameId: game.id,
+      name: finalName,
+      score,
+    });
+    savingRef.current = false;
+    // Si se reinició la partida mientras tanto, el resultado ya no aplica
+    if (run !== runRef.current) return;
+    setSaving(false);
+    setSaved(remote ? "ok" : local ? "local" : "fail");
   };
 
   return (
@@ -186,7 +207,7 @@ export function GamePlayer({ game }: { game: Game }) {
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
-            {saved !== "ok" ? (
+            {saved === "idle" || saved === "fail" ? (
               <>
                 <div className="input-row">
                   <input
@@ -197,7 +218,12 @@ export function GamePlayer({ game }: { game: Game }) {
                     placeholder="TUS INICIALES"
                     aria-label="Tus iniciales"
                   />
-                  <button type="button" className="btn yellow" onClick={save}>
+                  <button
+                    type="button"
+                    className="btn yellow"
+                    onClick={save}
+                    disabled={saving}
+                  >
                     GUARDAR PUNTUACIÓN
                   </button>
                 </div>
@@ -216,7 +242,11 @@ export function GamePlayer({ game }: { game: Game }) {
                 )}
               </>
             ) : (
-              <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+              <div className="toast-saved">
+                {saved === "ok"
+                  ? "▸ PUNTUACIÓN GUARDADA_"
+                  : "▸ GUARDADA SOLO EN ESTE DISPOSITIVO_"}
+              </div>
             )}
             <div className="actions">
               <button type="button" className="btn" onClick={restart}>
