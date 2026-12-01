@@ -1,37 +1,94 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { GAMES } from "@/lib/games";
-import { seededScores } from "@/lib/scores";
-import { getBestEntry, type SavedScore } from "@/lib/saved-scores";
+import {
+  fetchGames,
+  fetchLeaderboard,
+  fetchPlayerBest,
+  type GameRow,
+  type LeaderboardRow,
+  type PlayerBest,
+} from "@/lib/supabase/scores";
 import { useSession } from "@/components/session-provider";
 
-function formatDate(ts: number): string {
-  const d = new Date(ts);
+function formatDate(iso: string): string {
+  const d = new Date(iso);
   const dd = String(d.getDate()).padStart(2, "0");
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   return `${dd}/${mm}/${d.getFullYear()}`;
 }
 
+interface Loaded {
+  key: string;
+  rows: LeaderboardRow[] | null; // null = error
+  mine: PlayerBest | null;
+}
+
 export function HallOfFame() {
   const { user, ready } = useSession();
-  const [tab, setTab] = useState(GAMES[0].id);
-  const [mine, setMine] = useState<SavedScore | null>(null);
+  const [games, setGames] = useState<GameRow[] | null>(null);
+  const [gamesFailed, setGamesFailed] = useState(false);
+  const [tabChoice, setTabChoice] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
-  const rows = useMemo(() => seededScores(tab.length * 23 + 7, 12), [tab]);
-  const game = GAMES.find((g) => g.id === tab) ?? GAMES[0];
-  const userName = user?.name;
+  const tab = tabChoice ?? games?.[0]?.id ?? null;
+  const game = games?.find((g) => g.id === tab) ?? null;
+  const userName = ready ? (user?.name ?? null) : null;
 
-  // localStorage solo se lee tras montar (evita errores de hidratación).
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMine(ready && userName ? getBestEntry(tab, userName) : null);
-  }, [tab, userName, ready]);
+    let cancelled = false;
+    fetchGames()
+      .then((g) => {
+        if (cancelled) return;
+        setGames(g);
+        setGamesFailed(false);
+      })
+      .catch(() => {
+        if (!cancelled) setGamesFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt]);
 
-  const myRank = mine
-    ? rows.filter((r) => r.score > mine.score).length + 1
-    : null;
+  const key = tab ? `${tab}|${userName ?? ""}|${attempt}` : null;
+
+  useEffect(() => {
+    if (!tab || !key || !ready) return;
+    // Si el usuario cambia de pestaña antes de la respuesta, se descarta.
+    let cancelled = false;
+    Promise.all([
+      fetchLeaderboard(tab, 12),
+      userName ? fetchPlayerBest(tab, userName) : Promise.resolve(null),
+    ])
+      .then(([rows, mine]) => {
+        if (!cancelled) setLoaded({ key, rows, mine });
+      })
+      .catch(() => {
+        if (!cancelled) setLoaded({ key, rows: null, mine: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, userName, ready, key, attempt]);
+
+  const current = loaded && loaded.key === key ? loaded : null;
+  const failed = gamesFailed || (current !== null && current.rows === null);
+  const loading = !failed && current === null;
+  const rows = current?.rows ?? [];
+  const mine = current?.mine ?? null;
+  const empty = !failed && !loading && rows.length === 0;
+
+  const slot = (i: number) => rows[i] ?? null;
+  const podiumName = (i: number) => slot(i)?.name ?? "—";
+  const podiumScore = (i: number) =>
+    slot(i)?.score.toLocaleString("es-ES") ?? "—";
+  const podiumDate = (i: number) => {
+    const r = slot(i);
+    return r ? formatDate(r.achievedAt) : "—";
+  };
 
   return (
     <div className="av-hall fade-in">
@@ -43,12 +100,12 @@ export function HallOfFame() {
       </div>
 
       <div className="hall-tabs">
-        {GAMES.map((g) => (
+        {(games ?? []).map((g) => (
           <button
             key={g.id}
             type="button"
             className={"chip" + (tab === g.id ? " active" : "")}
-            onClick={() => setTab(g.id)}
+            onClick={() => setTabChoice(g.id)}
           >
             {g.title}
           </button>
@@ -58,31 +115,35 @@ export function HallOfFame() {
       <div className="podium">
         <div className="podium-slot silver">
           <div className="rank-num">02</div>
-          <div className="name">{rows[1].name}</div>
-          <div className="score">{rows[1].score.toLocaleString("es-ES")}</div>
-          <div className="date">{rows[1].date}</div>
+          <div className="name">{podiumName(1)}</div>
+          <div className="score">{podiumScore(1)}</div>
+          <div className="date">{podiumDate(1)}</div>
         </div>
         <div className="podium-slot gold">
           <div
             className="pixel"
-            style={{ fontSize: 9, color: "var(--gold)", letterSpacing: "0.18em" }}
+            style={{
+              fontSize: 9,
+              color: "var(--gold)",
+              letterSpacing: "0.18em",
+            }}
           >
             CAMPEÓN
           </div>
           <div className="rank-num" style={{ fontSize: 36, marginTop: 4 }}>
             01
           </div>
-          <div className="name">{rows[0].name}</div>
+          <div className="name">{podiumName(0)}</div>
           <div className="score" style={{ fontSize: 20 }}>
-            {rows[0].score.toLocaleString("es-ES")}
+            {podiumScore(0)}
           </div>
-          <div className="date">{rows[0].date}</div>
+          <div className="date">{podiumDate(0)}</div>
         </div>
         <div className="podium-slot bronze">
           <div className="rank-num">03</div>
-          <div className="name">{rows[2].name}</div>
-          <div className="score">{rows[2].score.toLocaleString("es-ES")}</div>
-          <div className="date">{rows[2].date}</div>
+          <div className="name">{podiumName(2)}</div>
+          <div className="score">{podiumScore(2)}</div>
+          <div className="date">{podiumDate(2)}</div>
         </div>
       </div>
 
@@ -93,6 +154,62 @@ export function HallOfFame() {
           <div>PUNTUACIÓN</div>
           <div>FECHA</div>
         </div>
+
+        {loading && (
+          <div
+            className="tr"
+            style={{
+              gridColumn: "1 / -1",
+              display: "block",
+              textAlign: "center",
+              color: "var(--ink-faint)",
+            }}
+          >
+            CARGANDO…
+          </div>
+        )}
+
+        {failed && (
+          <div
+            className="tr"
+            role="alert"
+            style={{
+              gridColumn: "1 / -1",
+              display: "block",
+              textAlign: "center",
+              color: "var(--magenta)",
+            }}
+          >
+            <div>NO SE PUDO CARGAR EL RANKING</div>
+            <button
+              type="button"
+              className="btn"
+              style={{ marginTop: 12 }}
+              onClick={() => {
+                setGamesFailed(false);
+                setLoaded(null);
+                setAttempt((a) => a + 1);
+              }}
+            >
+              REINTENTAR
+            </button>
+          </div>
+        )}
+
+        {empty && (
+          <div
+            className="tr"
+            style={{
+              gridColumn: "1 / -1",
+              display: "block",
+              textAlign: "center",
+              color: "var(--ink-faint)",
+            }}
+          >
+            AÚN NO HAY PUNTUACIONES. ¡SÉ EL PRIMERO!
+          </div>
+        )}
+
         {rows.map((r, i) => (
           <div
             key={tab + r.name}
@@ -105,19 +222,20 @@ export function HallOfFame() {
             <div className="rk">#{String(r.rank).padStart(2, "0")}</div>
             <div className="pl">{r.name}</div>
             <div className="sc">{r.score.toLocaleString("es-ES")}</div>
-            <div className="dt">{r.date}</div>
+            <div className="dt">{formatDate(r.achievedAt)}</div>
           </div>
         ))}
-        {ready && user && (
+
+        {ready && user && game && current?.rows && (
           <>
             <div className="tr you-label">▸ TU MEJOR MARCA EN {game.title}</div>
-            {mine && myRank !== null ? (
+            {mine ? (
               <div
                 className="tr you"
                 style={{ animationDelay: `${rows.length * 50 + 50}ms` }}
               >
                 <div className="rk" style={{ color: "var(--yellow)" }}>
-                  #{String(myRank).padStart(2, "0")}
+                  #{String(mine.rank).padStart(2, "0")}
                 </div>
                 <div className="pl" style={{ color: "var(--yellow)" }}>
                   {user.name}
@@ -131,7 +249,7 @@ export function HallOfFame() {
                 >
                   {mine.score.toLocaleString("es-ES")}
                 </div>
-                <div className="dt">{formatDate(mine.at)}</div>
+                <div className="dt">{formatDate(mine.achievedAt)}</div>
               </div>
             ) : (
               <div
@@ -143,7 +261,7 @@ export function HallOfFame() {
                   color: "var(--ink-faint)",
                 }}
               >
-                AÚN NO TIENES PUNTUACIONES EN {game.title}. ¡JUEGA UNA PARTIDA!
+                AÚN NO TIENES PUNTUACIONES
               </div>
             )}
           </>

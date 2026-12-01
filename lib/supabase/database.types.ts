@@ -14,13 +14,83 @@ export type Database = {
   };
   public: {
     Tables: {
-      [_ in never]: never;
+      games: {
+        Row: {
+          category: string;
+          id: string;
+          sort_order: number;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category: string;
+          id: string;
+          sort_order: number;
+          title: string;
+        };
+        Update: {
+          category?: string;
+          id?: string;
+          sort_order?: number;
+          title?: string;
+        };
+        Relationships: [];
+      };
+      scores: {
+        Row: {
+          created_at: string;
+          game_id: string;
+          id: number;
+          name: string;
+          score: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          game_id: string;
+          id?: never;
+          name: string;
+          score: number;
+        };
+        Update: {
+          created_at?: string;
+          game_id?: string;
+          id?: never;
+          name?: string;
+          score?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "scores_game_id_fkey";
+            columns: ["game_id"];
+            isOneToOne: false;
+            referencedRelation: "games";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      leaderboard: {
+        Args: { p_game: string; p_limit?: number };
+        Returns: {
+          achieved_at: string;
+          name: string;
+          rank: number;
+          score: number;
+        }[];
+      };
+      player_best: {
+        Args: { p_game: string; p_name: string };
+        Returns: {
+          achieved_at: string;
+          rank: number;
+          score: number;
+        }[];
+      };
     };
     Enums: {
       [_ in never]: never;
