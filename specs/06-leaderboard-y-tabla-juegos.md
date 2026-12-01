@@ -1,6 +1,6 @@
 # SPEC 06 — Leaderboard real y tabla de juegos en Supabase
 
-> **Status:** Approved
+> **Status:** Implementado
 > **Depends on:** SPEC 04, SPEC 05
 > **Date:** 2026-12-01
 > **Objective:** Crear las tablas `games` y `scores` en Supabase, guardar ahí las puntuaciones desde el modal de fin de partida y mostrar el ranking real por juego en el Salón de la Fama.
