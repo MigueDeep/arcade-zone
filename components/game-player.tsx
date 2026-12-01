@@ -4,9 +4,24 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Game } from "@/lib/games";
 import { saveScore } from "@/lib/saved-scores";
+import type { RocasStats } from "@/lib/rocas/engine";
 import { useSession } from "@/components/session-provider";
 
 const LIVES = 3;
+
+/** Contrato entre GamePlayer y la arena de un juego con motor real. */
+export interface ArenaProps {
+  /** Cambia en cada partida nueva; el motor se reinicia cuando cambia. */
+  runId: number;
+  /** false con pausa o con el modal abierto: el motor no avanza. */
+  running: boolean;
+  /** Solo cuando score, lives o level cambian. */
+  onStats(stats: RocasStats): void;
+  /** Una vez por partida. */
+  onGameOver(): void;
+  /** Tecla P. */
+  onTogglePause(): void;
+}
 
 export function GamePlayer({ game }: { game: Game }) {
   const { user } = useSession();
@@ -132,7 +147,12 @@ export function GamePlayer({ game }: { game: Game }) {
 
       {over && (
         <div className="modal-bd">
-          <div className="modal" role="dialog" aria-modal="true" aria-label="Fin del juego">
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Fin del juego"
+          >
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
