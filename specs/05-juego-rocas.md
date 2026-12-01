@@ -1,6 +1,6 @@
 # SPEC 05 — Primer juego real: ROCAS (Asteroids)
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-01
 > **Objective:** Portar el juego `references/started-games/02-asteroids` a TypeScript como motor puro más un componente de canvas, y montarlo en `/juegos/rocas/jugar` dentro del `GamePlayer` existente, con puntaje real guardado en `localStorage`.
