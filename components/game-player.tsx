@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import Link from "next/link";
 import type { Game } from "@/lib/games";
 import { saveScore } from "@/lib/saved-scores";
 import type { RocasStats } from "@/lib/rocas/engine";
 import { useSession } from "@/components/session-provider";
+import { RocasCanvas } from "@/components/rocas-canvas";
 
 const LIVES = 3;
 
@@ -23,32 +24,45 @@ export interface ArenaProps {
   onTogglePause(): void;
 }
 
+/** Juegos con motor real. El resto usa el simulador de puntaje. */
+const ARENAS: Partial<Record<string, ComponentType<ArenaProps>>> = {
+  rocas: RocasCanvas,
+};
+
 export function GamePlayer({ game }: { game: Game }) {
   const { user } = useSession();
+  const Arena = ARENAS[game.id];
   const [score, setScore] = useState(0);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
+  // Solo se usan con arena real: partida actual y vidas/nivel del motor
+  const [runId, setRunId] = useState(0);
+  const [lives, setLives] = useState(LIVES);
+  const [arenaLevel, setArenaLevel] = useState(1);
   // null = sin editar: se usa el usuario de la sesión (o INVITADO)
   const [nameEdit, setNameEdit] = useState<string | null>(null);
   const [saved, setSaved] = useState<"idle" | "ok" | "fail">("idle");
 
   const name = nameEdit ?? user?.name ?? "INVITADO";
-  const level = Math.floor(score / 2500) + 1;
+  const level = Arena ? arenaLevel : Math.floor(score / 2500) + 1;
 
   useEffect(() => {
-    if (over || paused) return;
+    if (Arena || over || paused) return;
     const t = setInterval(
       () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
       220,
     );
     return () => clearInterval(t);
-  }, [over, paused]);
+  }, [Arena, over, paused]);
 
   const restart = () => {
     setScore(0);
+    setLives(LIVES);
+    setArenaLevel(1);
     setPaused(false);
     setOver(false);
     setSaved("idle");
+    setRunId((r) => r + 1);
   };
 
   const save = () => {
@@ -77,7 +91,7 @@ export function GamePlayer({ game }: { game: Game }) {
           </div>
           <div className="hud-stat lives">
             <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(LIVES).trim()}</div>
+            <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
           </div>
           <div className="hud-stat level">
             <div className="l">Nivel</div>
@@ -107,13 +121,29 @@ export function GamePlayer({ game }: { game: Game }) {
 
       <div className="crt">
         <div className="crt-screen">
-          <div className="game-arena">
-            <div className="grid-floor"></div>
-            <div className="enemy e1"></div>
-            <div className="enemy e2"></div>
-            <div className="enemy e3"></div>
-            <div className="player-ship"></div>
-          </div>
+          {Arena ? (
+            <Arena
+              runId={runId}
+              running={!paused && !over}
+              onStats={(s) => {
+                setScore(s.score);
+                setLives(s.lives);
+                setArenaLevel(s.level);
+              }}
+              onGameOver={() => setOver(true)}
+              onTogglePause={() => {
+                if (!over) setPaused((p) => !p);
+              }}
+            />
+          ) : (
+            <div className="game-arena">
+              <div className="grid-floor"></div>
+              <div className="enemy e1"></div>
+              <div className="enemy e2"></div>
+              <div className="enemy e3"></div>
+              <div className="player-ship"></div>
+            </div>
+          )}
           {paused && (
             <div
               className="crt-content"
