@@ -5,25 +5,11 @@ import Link from "next/link";
 import type { Game } from "@/lib/games";
 import { saveScore } from "@/lib/saved-scores";
 import { insertScore } from "@/lib/supabase/scores";
-import type { RocasStats } from "@/lib/rocas/engine";
+import type { ArenaProps } from "@/lib/arena";
 import { useSession } from "@/components/session-provider";
 import { RocasCanvas } from "@/components/rocas-canvas";
 
 const LIVES = 3;
-
-/** Contrato entre GamePlayer y la arena de un juego con motor real. */
-export interface ArenaProps {
-  /** Cambia en cada partida nueva; el motor se reinicia cuando cambia. */
-  runId: number;
-  /** false con pausa o con el modal abierto: el motor no avanza. */
-  running: boolean;
-  /** Solo cuando score, lives o level cambian. */
-  onStats(stats: RocasStats): void;
-  /** Una vez por partida. */
-  onGameOver(): void;
-  /** Tecla P. */
-  onTogglePause(): void;
-}
 
 /** Juegos con motor real. El resto usa el simulador de puntaje. */
 const ARENAS: Partial<Record<string, ComponentType<ArenaProps>>> = {
@@ -38,7 +24,7 @@ export function GamePlayer({ game }: { game: Game }) {
   const [over, setOver] = useState(false);
   // Solo se usan con arena real: partida actual y vidas/nivel del motor
   const [runId, setRunId] = useState(0);
-  const [lives, setLives] = useState(LIVES);
+  const [lives, setLives] = useState<number | null>(LIVES);
   const [arenaLevel, setArenaLevel] = useState(1);
   // null = sin editar: se usa el usuario de la sesión (o INVITADO)
   const [nameEdit, setNameEdit] = useState<string | null>(null);
@@ -112,7 +98,7 @@ export function GamePlayer({ game }: { game: Game }) {
           </div>
           <div className="hud-stat lives">
             <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
+            <div className="v">{"♥ ".repeat(lives ?? 0).trim() || "—"}</div>
           </div>
           <div className="hud-stat level">
             <div className="l">Nivel</div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { ArenaProps } from "@/components/game-player";
+import type { ArenaProps } from "@/lib/arena";
 import {
   createRocasEngine,
   HEIGHT,

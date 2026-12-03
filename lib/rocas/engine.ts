@@ -1,35 +1,18 @@
 // Motor de ROCAS (Asteroids). TypeScript puro: sin React ni acceso al navegador.
 // Portado de references/started-games/02-asteroids/game.js.
 
+import type { ArenaEngine, ArenaInput, ArenaStats } from "@/lib/arena";
+
 export const WIDTH = 800;
 export const HEIGHT = 600;
 
 export type RocasPhase = "playing" | "dead" | "gameover";
 
-export interface RocasStats {
-  score: number;
-  lives: number;
-  level: number;
-}
-
-export interface RocasInput {
-  /** Teclas mantenidas, por `KeyboardEvent.code` (p. ej. "ArrowLeft"). */
-  held: ReadonlySet<string>;
-  /** true una sola vez por pulsación; consume el evento. */
-  pressed(code: string): boolean;
-}
-
-export interface RocasEngine {
-  /** dt en segundos (el llamador lo limita a 0.05). */
-  update(dt: number): void;
-  /** Dibuja nave, rocas, balas, partículas, power-up y el contador 3x. */
-  draw(ctx: CanvasRenderingContext2D): void;
-  stats(): RocasStats;
-  /** true 1 s después de perder la última vida. */
-  isOver(): boolean;
-  /** Nueva partida. */
-  reset(): void;
-}
+// El contrato vive en lib/arena.ts; estos alias mantienen los nombres de SPEC 05.
+export type RocasStats = ArenaStats;
+export type RocasInput = ArenaInput;
+/** draw: nave, rocas, balas, partículas, power-up y el contador 3x. isOver: 1 s tras perder la última vida. */
+export type RocasEngine = ArenaEngine;
 
 // ── Utils ─────────────────────────────────────────────────────────────────────
 interface Point {
