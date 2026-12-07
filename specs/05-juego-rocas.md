@@ -44,6 +44,8 @@ Este spec es el primero que enchufa un motor real a la plataforma. Define el con
 
 El spec no agrega tablas ni cambia `SavedScore`. Introduce el contrato del motor y de la arena.
 
+> **Nota (posterior):** el contrato genérico (`ArenaStats`, `ArenaInput`, `ArenaEngine`, `ArenaProps`) vive ahora en `lib/arena.ts` y `lives` puede ser `null` para juegos sin vidas. Los tipos `Rocas*` de abajo son alias de esos. Los nuevos juegos se crean con `/nuevo-juego`.
+
 ```ts
 // lib/rocas/engine.ts  (sin DOM, sin React)
 export type RocasPhase = "playing" | "dead" | "gameover";
