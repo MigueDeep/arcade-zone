@@ -13,6 +13,11 @@ export interface ArenaInput {
   held: ReadonlySet<string>;
   /** true una sola vez por pulsación; consume el evento. */
   pressed(code: string): boolean;
+  /**
+   * Opcional. Última posición X del puntero en coordenadas lógicas del canvas
+   * desde la llamada anterior, o null si no se movió. Consume el valor.
+   */
+  takePointerX?(): number | null;
 }
 
 export interface ArenaEngine {
