@@ -7,12 +7,14 @@ import { saveScore } from "@/lib/saved-scores";
 import { insertScore } from "@/lib/supabase/scores";
 import type { ArenaProps } from "@/lib/arena";
 import { useSession } from "@/components/session-provider";
+import { CaidaCanvas } from "@/components/caida-canvas";
 import { RocasCanvas } from "@/components/rocas-canvas";
 
 const LIVES = 3;
 
 /** Juegos con motor real. El resto usa el simulador de puntaje. */
 const ARENAS: Partial<Record<string, ComponentType<ArenaProps>>> = {
+  caida: CaidaCanvas,
   rocas: RocasCanvas,
 };
 
