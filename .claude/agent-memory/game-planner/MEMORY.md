@@ -1,0 +1,1 @@
+- [Log de sugerencias](suggestions-log.md) — 2026-12-09: propuestos invasores (1ª), ranaria, duelo-pixel; gloton al final por similitud con serpentina
