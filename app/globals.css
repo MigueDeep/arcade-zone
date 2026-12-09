@@ -510,6 +510,45 @@ a { color: inherit; text-decoration: none; }
   filter: drop-shadow(0 0 8px rgba(0,255,136,0.5));
 }
 
+/* CHARCA: agua oscura, nenúfares con huecos (ya hundidos) y una rana de pixeles */
+.cover-charca {
+  background:
+    repeating-conic-gradient(#0a2a43 0 25%, #0c3350 0 50%) 0 0 / 50% 50%,
+    #0a2a43;
+}
+.cover-charca::before {
+  content: "";
+  position: absolute; inset: 0;
+  /* Nenúfares en rejilla 4x3; faltan los que la rana ya dejó atrás. */
+  background:
+    radial-gradient(circle closest-side, #4ade80 0 68%, #166534 70% 76%, transparent 78%) 0.00% 0%/25% 33.34% no-repeat,
+    radial-gradient(circle closest-side, #4ade80 0 68%, #166534 70% 76%, transparent 78%) 33.33% 0%/25% 33.34% no-repeat,
+    radial-gradient(circle closest-side, #4ade80 0 68%, #166534 70% 76%, transparent 78%) 100.00% 0%/25% 33.34% no-repeat,
+    radial-gradient(circle closest-side, #4ade80 0 68%, #166534 70% 76%, transparent 78%) 0.00% 50%/25% 33.34% no-repeat,
+    radial-gradient(circle closest-side, #4ade80 0 68%, #166534 70% 76%, transparent 78%) 33.33% 50%/25% 33.34% no-repeat,
+    radial-gradient(circle closest-side, #4ade80 0 68%, #166534 70% 76%, transparent 78%) 66.67% 50%/25% 33.34% no-repeat,
+    radial-gradient(circle closest-side, #4ade80 0 68%, #166534 70% 76%, transparent 78%) 100.00% 50%/25% 33.34% no-repeat,
+    radial-gradient(circle closest-side, #4ade80 0 68%, #166534 70% 76%, transparent 78%) 33.33% 100%/25% 33.34% no-repeat,
+    radial-gradient(circle closest-side, #4ade80 0 68%, #166534 70% 76%, transparent 78%) 66.67% 100%/25% 33.34% no-repeat;
+  filter: drop-shadow(0 0 6px rgba(103,232,249,0.35));
+}
+.cover-charca::after {
+  content: "";
+  position: absolute; left: calc(37.5% - 14px); top: calc(50% - 12px);
+  width: 28px; height: 24px;
+  /* Rana de pixeles: cuerpo, ojos y patas. */
+  background:
+    linear-gradient(#052e16,#052e16) 5px 1px/4px 4px no-repeat,
+    linear-gradient(#052e16,#052e16) 19px 1px/4px 4px no-repeat,
+    linear-gradient(#bef264,#bef264) 2px 0/10px 8px no-repeat,
+    linear-gradient(#bef264,#bef264) 16px 0/10px 8px no-repeat,
+    linear-gradient(#bef264,#bef264) 0 6px/28px 12px no-repeat,
+    linear-gradient(#bef264,#bef264) 0 16px/8px 8px no-repeat,
+    linear-gradient(#bef264,#bef264) 20px 16px/8px 8px no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 6px rgba(190,242,100,0.6));
+}
+
 .cover-duelo { background: #0a0a18; }
 .cover-duelo::after {
   content: "";
