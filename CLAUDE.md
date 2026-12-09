@@ -60,6 +60,7 @@ Project skills (`.claude/skills/`, mirrored in `.agents/skills/` for the spec sk
 Agents (`.claude/agents/`):
 
 - `game-planner` — decides which game fits the platform (new, or converting a simulated one to a real engine). Use it before `/nuevo-juego`. Keeps project memory of past suggestions in `.claude/agent-memory/game-planner/` and logs them in `references/games-suggestions-todo.md`.
+- `game-jam` — takes a theme and invents a brand-new game; writes 3 full spec variants (A essential, B classic, C creative twist) plus a README in `specs/game-jam/<game-id>/`, all in `Borrador`. Writes no code.
 
 Hook (`.claude/settings.json`): a `PostToolUse` hook on Write/Edit runs `.claude/hooks/format-lint.mjs` (Prettier, plus ESLint for JS/TS) on each file Claude touches.
 
