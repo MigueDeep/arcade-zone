@@ -25,7 +25,7 @@ Architecture of a real game:
 - `lib/<id>/engine.ts` — pure TypeScript engine, **no `document`, `window` or React**. Exports `createXEngine(input: ArenaInput): ArenaEngine` plus logical `WIDTH`/`HEIGHT`. It draws only the game itself; HUD, pause and game-over modal belong to `GamePlayer`. Extra data files sit next to it (`bloque-buster/levels.ts`, `serpentina/sprites.ts`).
 - `lib/arena.ts` — contract between `GamePlayer` and engines (`ArenaStats`, `ArenaInput`, `ArenaEngine`, `ArenaProps`). Images are passed to engines by the component (`SheetGetter` pattern).
 - `components/<id>-canvas.tsx` — `"use client"` canvas component (rAF loop, keyboard/pointer listeners, `dt` capped at 0.05). Copy the pattern from `components/rocas-canvas.tsx`.
-- Adding a game = engine + canvas + one line in `ARENAS`. Source material for ports lives in `references/` (`started-games/`, `source-assets/`); don't edit it.
+- Adding a game = engine + canvas + one line in `ARENAS`. Source material for ports lives in `references/` (`started-games/`, `source-assets/`); don't edit it. Only exception: `references/games-suggestions-todo.md`, the To Do list kept by the `game-planner` agent.
 
 ### Scores & session
 
@@ -56,6 +56,10 @@ Project skills (`.claude/skills/`, mirrored in `.agents/skills/` for the spec sk
 - `/spec-impl` — implements an approved spec (e.g. `/spec-impl 09-juego-serpentina`).
 - `/nuevo-juego` — designs the spec for integrating a new game (see its `checklist.md` for the engine/canvas/Supabase pattern). Run it before writing any game code; it only writes the spec.
 - `/frontend-design` — use it for all UI/design work.
+
+Agents (`.claude/agents/`):
+
+- `game-planner` — decides which game fits the platform (new, or converting a simulated one to a real engine). Use it before `/nuevo-juego`. Keeps project memory of past suggestions in `.claude/agent-memory/game-planner/` and logs them in `references/games-suggestions-todo.md`.
 
 Hook (`.claude/settings.json`): a `PostToolUse` hook on Write/Edit runs `.claude/hooks/format-lint.mjs` (Prettier, plus ESLint for JS/TS) on each file Claude touches.
 
