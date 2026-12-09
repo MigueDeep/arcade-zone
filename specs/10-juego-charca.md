@@ -1,6 +1,6 @@
 # SPEC 10 · Juego CHARCA (puzzle de saltos)
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 06
 > **Date:** 2026-12-09
 > **Objective:** Crear desde cero CHARCA, un puzzle por turnos en el que una rana salta de nenúfar en nenúfar y cada nenúfar abandonado se hunde, como motor TypeScript puro más un componente de canvas, y montarlo en `/juegos/charca/jugar` con puntaje real guardado en `scores`.
