@@ -654,6 +654,7 @@ a { color: inherit; text-decoration: none; }
 .hud-stat .v { font-family: var(--pixel); font-size: 16px; color: var(--cyan); text-shadow: 0 0 6px rgba(0,245,255,0.5); }
 .hud-stat.lives .v { color: var(--magenta); text-shadow: 0 0 6px rgba(255,0,110,0.5); }
 .hud-stat.level .v { color: var(--yellow); text-shadow: 0 0 6px rgba(245,255,0,0.5); }
+.hud-stats { display: flex; gap: 24px; flex-wrap: wrap; }
 .hud-actions { display: flex; gap: 10px; }
 
 .crt {
@@ -795,6 +796,44 @@ canvas.game-canvas { touch-action: none; }
     box-shadow: 0 0 10px rgba(245, 255, 0, 0.25), inset 0 0 8px rgba(245, 255, 0, 0.1);
   }
   .touch-b:active { background: rgba(245, 255, 0, 0.36); }
+
+  .av-player { max-width: none; margin: 12px auto; padding: 0 12px 24px; }
+  .player-hud { padding: 10px 12px; margin-bottom: 10px; gap: 10px; }
+  .hud-stats { width: 100%; gap: 6px 14px; justify-content: space-between; }
+  .hud-stat { gap: 2px; }
+  .hud-stat .l { font-size: 8px; }
+  .hud-stat .v { font-size: 12px; }
+  .hud-actions { width: 100%; gap: 8px; }
+  .hud-actions .btn { flex: 1; padding: 9px 6px; font-size: 9px; letter-spacing: 0.1em; }
+  .crt {
+    padding: 10px;
+    border-radius: 18px;
+    box-shadow:
+      0 0 0 3px #1b1b22,
+      0 0 0 4px #2a2a35,
+      0 20px 50px -20px rgba(0,245,255,0.35);
+  }
+  .crt-bottom { display: none; }
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+  .av-player {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .player-hud { flex-direction: column; align-items: stretch; margin-bottom: 0; }
+  .hud-stats { display: grid; grid-template-columns: 1fr 1fr; }
+  .hud-stats .hud-stat:first-child { grid-column: 1 / -1; }
+  .hud-actions { flex-direction: column; }
+  .crt { width: min(100%, calc((100dvh - 56px) * 4 / 3 + 20px)); justify-self: center; }
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .av-nav {
+    position: static;
+  }
 }
 
 /* fake in-screen game */
