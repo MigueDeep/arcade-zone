@@ -106,6 +106,17 @@ export const GAMES: Game[] = [
     best: 24,
     plays: "4.2K",
   },
+  {
+    id: "charca",
+    title: "CHARCA",
+    short: "Salta de nenúfar en nenúfar antes de que se hundan.",
+    long: "Una rana diminuta recorre una charca de nenúfares que se hunden en cuanto los dejas atrás. Atrapa moscas para hacer brotar nuevos nenúfares y no te quedes sin un sitio al que saltar.",
+    cat: "PUZZLE",
+    cover: "cover-charca",
+    color: "cyan",
+    best: 640,
+    plays: "0.8K",
+  },
 ];
 
 export const CATS: ("TODOS" | GameCategory)[] = [

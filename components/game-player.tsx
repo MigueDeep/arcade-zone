@@ -9,6 +9,7 @@ import type { ArenaProps } from "@/lib/arena";
 import { useSession } from "@/components/session-provider";
 import { BloqueBusterCanvas } from "@/components/bloque-buster-canvas";
 import { CaidaCanvas } from "@/components/caida-canvas";
+import { CharcaCanvas } from "@/components/charca-canvas";
 import { RocasCanvas } from "@/components/rocas-canvas";
 import { SerpentinaCanvas } from "@/components/serpentina-canvas";
 
@@ -18,6 +19,7 @@ const LIVES = 3;
 const ARENAS: Partial<Record<string, ComponentType<ArenaProps>>> = {
   "bloque-buster": BloqueBusterCanvas,
   caida: CaidaCanvas,
+  charca: CharcaCanvas,
   rocas: RocasCanvas,
   serpentina: SerpentinaCanvas,
 };
