@@ -12,6 +12,8 @@ import { CaidaCanvas } from "@/components/caida-canvas";
 import { CharcaCanvas } from "@/components/charca-canvas";
 import { RocasCanvas } from "@/components/rocas-canvas";
 import { SerpentinaCanvas } from "@/components/serpentina-canvas";
+import { TouchControls } from "@/components/touch-controls";
+import { TOUCH_LAYOUTS } from "@/lib/touch-controls";
 
 const LIVES = 3;
 
@@ -158,6 +160,12 @@ export function GamePlayer({ game }: { game: Game }) {
               <div className="enemy e3"></div>
               <div className="player-ship"></div>
             </div>
+          )}
+          {Arena && TOUCH_LAYOUTS[game.id] && (
+            <TouchControls
+              buttons={TOUCH_LAYOUTS[game.id]}
+              running={!paused && !over}
+            />
           )}
           {paused && (
             <div
