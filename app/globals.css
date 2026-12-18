@@ -726,6 +726,8 @@ a { color: inherit; text-decoration: none; }
   height: 100%;
 }
 
+canvas.game-canvas { touch-action: none; }
+
 .touch-pad { display: none; }
 @media (pointer: coarse) {
   .touch-pad {

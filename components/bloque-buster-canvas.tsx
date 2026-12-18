@@ -151,7 +151,7 @@ export function BloqueBusterCanvas({
       heldKeys.clear();
       justKeys.clear();
     };
-    const onMouseMove = (e: MouseEvent) => {
+    const onPointer = (e: PointerEvent) => {
       if (!runningRef.current) return;
       const rect = canvas.getBoundingClientRect();
       if (rect.width === 0) return;
@@ -161,7 +161,8 @@ export function BloqueBusterCanvas({
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", onBlur);
-    canvas.addEventListener("mousemove", onMouseMove);
+    canvas.addEventListener("pointermove", onPointer);
+    canvas.addEventListener("pointerdown", onPointer);
 
     report();
     raf = requestAnimationFrame(frame);
@@ -173,7 +174,8 @@ export function BloqueBusterCanvas({
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
-      canvas.removeEventListener("mousemove", onMouseMove);
+      canvas.removeEventListener("pointermove", onPointer);
+      canvas.removeEventListener("pointerdown", onPointer);
       controls.current = null;
     };
   }, []);
