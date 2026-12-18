@@ -726,6 +726,75 @@ a { color: inherit; text-decoration: none; }
   height: 100%;
 }
 
+.touch-pad { display: none; }
+@media (pointer: coarse) {
+  .touch-pad {
+    --cell: clamp(40px, 13cqw, 58px);
+    display: block;
+    position: absolute; inset: 0;
+    z-index: 3;
+    container-type: size;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .touch-dpad {
+    position: absolute; left: 3cqw; bottom: 4cqh;
+    display: grid;
+    grid-template: repeat(3, var(--cell)) / repeat(3, var(--cell));
+    gap: 4px;
+  }
+  .touch-actions {
+    position: absolute; right: 3cqw; bottom: 4cqh;
+    display: grid;
+    grid-template: repeat(2, calc(var(--cell) * 1.05)) / repeat(2, calc(var(--cell) * 1.05));
+    gap: 6px;
+  }
+  .touch-btn {
+    pointer-events: auto;
+    touch-action: none;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0;
+    color: var(--cyan);
+    background: rgba(0, 245, 255, 0.12);
+    border: 1px solid rgba(0, 245, 255, 0.55);
+    border-radius: 14px;
+    box-shadow: 0 0 10px rgba(0, 245, 255, 0.25), inset 0 0 8px rgba(0, 245, 255, 0.12);
+    font-family: var(--pixel);
+    font-size: 14px;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.06s, transform 0.06s;
+  }
+  .touch-btn svg { width: 46%; height: 46%; fill: currentColor; }
+  .touch-btn:active { background: rgba(0, 245, 255, 0.4); transform: scale(0.94); }
+  .touch-btn[aria-disabled="true"] { opacity: 0.16; pointer-events: none; }
+  .touch-up { grid-area: 1 / 2; }
+  .touch-left { grid-area: 2 / 1; }
+  .touch-right { grid-area: 2 / 3; }
+  .touch-down { grid-area: 3 / 2; }
+  .touch-left svg { transform: rotate(-90deg); }
+  .touch-right svg { transform: rotate(90deg); }
+  .touch-down svg { transform: rotate(180deg); }
+  .touch-a, .touch-b { border-radius: 50%; }
+  .touch-a {
+    grid-area: 1 / 2;
+    color: var(--magenta);
+    background: rgba(255, 0, 110, 0.14);
+    border-color: rgba(255, 0, 110, 0.6);
+    box-shadow: 0 0 10px rgba(255, 0, 110, 0.3), inset 0 0 8px rgba(255, 0, 110, 0.14);
+  }
+  .touch-a:active { background: rgba(255, 0, 110, 0.42); }
+  .touch-b {
+    grid-area: 2 / 1;
+    color: var(--yellow);
+    background: rgba(245, 255, 0, 0.1);
+    border-color: rgba(245, 255, 0, 0.55);
+    box-shadow: 0 0 10px rgba(245, 255, 0, 0.25), inset 0 0 8px rgba(245, 255, 0, 0.1);
+  }
+  .touch-b:active { background: rgba(245, 255, 0, 0.36); }
+}
+
 /* fake in-screen game */
 .game-arena {
   position: absolute; inset: 0;
