@@ -732,24 +732,22 @@ canvas.game-canvas { touch-action: none; }
 .touch-pad { display: none; }
 @media (pointer: coarse) {
   .touch-pad {
-    --cell: clamp(40px, 13cqw, 58px);
-    display: block;
-    position: absolute; inset: 0;
-    z-index: 3;
-    container-type: size;
-    pointer-events: none;
+    --cell: clamp(44px, 14vw, 60px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding: 0 6px;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
   .touch-dpad {
-    position: absolute; left: 3cqw; bottom: 4cqh;
     display: grid;
     grid-template: repeat(3, var(--cell)) / repeat(3, var(--cell));
     gap: 4px;
   }
   .touch-actions {
-    position: absolute; right: 3cqw; bottom: 4cqh;
     display: grid;
     grid-template: repeat(2, calc(var(--cell) * 1.05)) / repeat(2, calc(var(--cell) * 1.05));
     gap: 6px;
@@ -819,15 +817,18 @@ canvas.game-canvas { touch-action: none; }
 @media (pointer: coarse) and (orientation: landscape) {
   .av-player {
     display: grid;
-    grid-template-columns: 170px 1fr;
+    grid-template-columns: 150px auto minmax(0, 1fr) auto;
     gap: 12px;
     align-items: start;
   }
-  .player-hud { flex-direction: column; align-items: stretch; margin-bottom: 0; }
+  .player-hud { grid-area: 1 / 1; flex-direction: column; align-items: stretch; margin-bottom: 0; }
+  .touch-pad { --cell: 44px; display: contents; }
+  .touch-dpad { grid-area: 1 / 2; align-self: end; }
+  .touch-actions { grid-area: 1 / 4; align-self: end; }
   .hud-stats { display: grid; grid-template-columns: 1fr 1fr; }
   .hud-stats .hud-stat:first-child { grid-column: 1 / -1; }
   .hud-actions { flex-direction: column; }
-  .crt { width: min(100%, calc((100dvh - 56px) * 4 / 3 + 20px)); justify-self: center; }
+  .crt { grid-area: 1 / 3; width: min(100%, calc((100dvh - 56px) * 4 / 3 + 20px)); justify-self: center; }
 }
 
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
@@ -930,6 +931,15 @@ canvas.game-canvas { touch-action: none; }
   font-family: var(--mono);
 }
 .modal .input-row input:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,245,255,0.35); }
+.modal .input-row input { min-width: 0; }
+@media (max-width: 520px) {
+  .modal { padding: 24px 16px; }
+  .modal h2 { font-size: 18px; }
+  .modal .input-row { flex-direction: column; }
+  .modal .input-row input { flex: none; }
+  .modal .input-row .btn { width: 100%; }
+  .modal .actions { flex-direction: column; align-items: stretch; }
+}
 .modal .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
 .toast-saved {
   font-family: var(--pixel);

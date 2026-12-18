@@ -161,12 +161,6 @@ export function GamePlayer({ game }: { game: Game }) {
               <div className="player-ship"></div>
             </div>
           )}
-          {Arena && TOUCH_LAYOUTS[game.id] && (
-            <TouchControls
-              buttons={TOUCH_LAYOUTS[game.id]}
-              running={!paused && !over}
-            />
-          )}
           {paused && (
             <div
               className="crt-content"
@@ -197,6 +191,13 @@ export function GamePlayer({ game }: { game: Game }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
+
+      {Arena && TOUCH_LAYOUTS[game.id] && (
+        <TouchControls
+          buttons={TOUCH_LAYOUTS[game.id]}
+          running={!paused && !over}
+        />
+      )}
 
       {over && (
         <div className="modal-bd">

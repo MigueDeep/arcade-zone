@@ -3,7 +3,7 @@
 > **Status:** Aprovado
 > **Depends on:** SPEC 05, SPEC 07, SPEC 08, SPEC 09, SPEC 10
 > **Date:** 2026-12-18
-> **Objective:** Hacer jugables en un móvil con pantalla táctil los cuatro juegos con motor real, con un gamepad en pantalla idéntico para todos (cruceta a la izquierda, botones A y B a la derecha) superpuesto al canvas y con el HUD compactado.
+> **Objective:** Hacer jugables en un móvil con pantalla táctil los cuatro juegos con motor real, con un gamepad en pantalla idéntico para todos (cruceta a la izquierda, botones A y B a la derecha) ubicado debajo de la pantalla del juego y con el HUD compactado.
 
 ## Por qué existe este spec
 
@@ -17,7 +17,7 @@ Este spec reemplaza la línea "Controles táctiles y puntero" que SPEC 10 dejó 
 
 **Dentro:**
 
-- Gamepad táctil superpuesto a `.crt-screen`: cruceta de 4 direcciones abajo a la izquierda y botones `A` y `B` abajo a la derecha, tal como en `idea-canvas-controls.png`.
+- Gamepad táctil ubicado debajo del marco `.crt`, sin tapar el canvas: cruceta de 4 direcciones a la izquierda y botones `A` y `B` a la derecha. En horizontal, la cruceta queda entre el HUD y el canvas y `A`/`B` a la derecha del canvas.
 - Componente cliente `components/touch-controls.tsx` y datos en `lib/touch-controls.ts` con el mapeo de botones por juego.
 - Los botones emiten `KeyboardEvent` sintéticos (`keydown`/`keyup`) en `window` con los mismos `code` que el teclado. Los canvas existentes no cambian su lógica de entrada.
 - Mapeo: `A` = `Space`, `B` = `KeyX`, cruceta = `ArrowUp`/`ArrowDown`/`ArrowLeft`/`ArrowRight`.
@@ -97,7 +97,7 @@ Cada paso deja la app ejecutable. Al terminar cada uno, `npm run lint` pasa.
 
 1. Crear `lib/touch-controls.ts` con `TouchButton`, `TOUCH_KEY` y `TOUCH_LAYOUTS` según el modelo de datos. Verificación: `npm run lint` y `npm run build` pasan; el archivo no contiene `document`, `window` ni React.
 2. Crear `components/touch-controls.tsx` (`"use client"`): seis botones (cruceta y `A`/`B`), emisión de `KeyboardEvent` por pointer events, liberación en `running = false`, `blur` y `visibilitychange`, y limpieza de listeners. Añadir sus clases (`.touch-pad`, `.touch-dpad`, `.touch-actions`, `.touch-btn`) a `app/globals.css` con `/frontend-design`, ocultas por defecto y visibles con `@media (pointer: coarse)`; incluir `touch-action: none`, `user-select: none` y `-webkit-touch-callout: none`. Aún no está montado. Verificación: `npm run lint` pasa.
-3. Montar `<TouchControls buttons={TOUCH_LAYOUTS[game.id]} running={!paused && !over} />` dentro de `.crt-screen` en `components/game-player.tsx`, solo cuando `Arena` existe y el juego tiene layout. Verificación: en escritorio `/juegos/rocas/jugar` se ve igual que antes; con emulación táctil del navegador aparece el gamepad y `←` `→` `↑` y `A` controlan ROCAS; `/juegos/gloton/jugar` (simulador) no muestra gamepad.
+3. Montar `<TouchControls buttons={TOUCH_LAYOUTS[game.id]} running={!paused && !over} />` como hermano posterior de `.crt` en `components/game-player.tsx`, solo cuando `Arena` existe y el juego tiene layout. Verificación: en escritorio `/juegos/rocas/jugar` se ve igual que antes; con emulación táctil del navegador aparece el gamepad y `←` `→` `↑` y `A` controlan ROCAS; `/juegos/gloton/jugar` (simulador) no muestra gamepad.
 4. En `components/bloque-buster-canvas.tsx`, sustituir `mousemove` por eventos de puntero (`pointermove` y `pointerdown`) sobre el canvas, con `touch-action: none` en `.game-canvas`, para que arrastrar el dedo alimente `takePointerX`. Verificación: el ratón sigue moviendo la pala en escritorio; con emulación táctil, arrastrar mueve la pala y no hace scroll.
 5. Compactar el HUD en táctil con `@media (pointer: coarse)` sobre `.player-hud`, `.hud-stat`, `.hud-actions` y `.crt-bottom`, y ajustar `.crt` para que HUD + canvas quepan en `100dvh` conservando 4:3, en vertical y en horizontal. Diseño con `/frontend-design`. Verificación: a 390×844 y a 844×390 el HUD y el canvas completo se ven a la vez, sin scroll horizontal.
 6. Verificación manual completa contra los criterios, con emulación táctil (Playwright o devtools) y en un móvil real contra el servidor de desarrollo en la red local, y `npm run build`.
@@ -108,7 +108,7 @@ Cada paso deja la app ejecutable. Al terminar cada uno, `npm run lint` pasa.
 - [ ] `npm run build` termina sin errores con `cacheComponents` y `partialPrefetching` activos.
 - [ ] `lib/touch-controls.ts` no contiene `document`, `window` ni imports de React.
 - [ ] En un dispositivo con `pointer: fine` (escritorio con ratón) no se renderiza ni se ve ningún gamepad en ningún juego.
-- [ ] En un dispositivo táctil, `/juegos/rocas/jugar`, `/juegos/caida/jugar`, `/juegos/bloque-buster/jugar`, `/juegos/serpentina/jugar` y `/juegos/charca/jugar` muestran la cruceta abajo a la izquierda y `A`/`B` abajo a la derecha, superpuestos al canvas, en las mismas posiciones en los cinco.
+- [ ] En un dispositivo táctil, `/juegos/rocas/jugar`, `/juegos/caida/jugar`, `/juegos/bloque-buster/jugar`, `/juegos/serpentina/jugar` y `/juegos/charca/jugar` muestran la cruceta a la izquierda y `A`/`B` a la derecha, debajo del marco `.crt` y sin cubrir el canvas, en las mismas posiciones en los cinco.
 - [ ] En un dispositivo táctil, `/juegos/gloton/jugar` y los demás juegos con simulador no muestran gamepad.
 - [ ] ROCAS: mantener `←` o `→` gira la nave, mantener `↑` aplica impulso y `A` dispara una vez por pulsación.
 - [ ] CAÍDA: `←` `→` mueven la pieza, `↓` la baja, `↑` y `B` la rotan y `A` la deja caer.
@@ -132,7 +132,7 @@ Cada paso deja la app ejecutable. Al terminar cada uno, `npm run lint` pasa.
 
 - **Sí:** un solo gamepad universal (cruceta + `A` + `B`) idéntico en todos los juegos, tal como pidió el usuario. **No:** un layout distinto por juego.
 - **Sí:** cruceta a la izquierda y acciones a la derecha, como en la imagen. **No:** invertirlos.
-- **Sí:** controles superpuestos al canvas, como en la imagen. **No:** panel debajo de la pantalla, porque exige más alto del que tiene un móvil.
+- **Sí:** controles debajo de la pantalla del juego, sin cubrir el canvas (corrección pedida por el usuario tras probar la primera versión). **No:** superponerlos al canvas: tapaban buena parte del tablero y se veían mal.
 - **Sí:** emitir `KeyboardEvent` sintéticos en `window`. Los cinco canvas ya leen `code`, así que no hace falta tocar su lógica de entrada ni el contrato `ArenaProps`. **No:** añadir una prop de entrada táctil a cada canvas, que multiplica cambios.
 - **Sí:** `A` = `Space` y `B` = `KeyX`. Es lo que ya usan ROCAS y CAÍDA. **No:** inventar teclas nuevas.
 - **Sí:** mostrar los botones no usados atenuados para que la posición de cada botón nunca cambie. **No:** ocultarlos, porque reordenaría el pad entre juegos.
@@ -150,7 +150,7 @@ Cada paso deja la app ejecutable. Al terminar cada uno, `npm run lint` pasa.
 | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Teclas atascadas si el toque se cancela fuera del botón o la pestaña pierde foco.                   | `setPointerCapture`, manejo de `pointercancel` y `lostpointercapture`, y liberación en `running = false`, `blur` y `visibilitychange`. |
 | Dispositivos híbridos (portátil con pantalla táctil) donde `pointer: coarse` no coincide.           | Aceptado: se decide por el puntero principal. Ajustar el criterio es un cambio de una media query.                                     |
-| El gamepad tapa parte del canvas, sobre todo en CHARCA (8×6 celdas) y CAÍDA.                        | Botones translúcidos y de tamaño contenido; se revisa en la verificación del paso 6 y se ajusta el tamaño en CSS.                      |
+| El gamepad debajo del canvas alarga la página en móviles bajos.                                     | HUD compacto y botones de 44–60 px; en horizontal el pad se coloca a los lados del canvas.                                             |
 | Strict Mode monta efectos dos veces y duplica listeners (un toque se volvería doble).               | Limpieza completa del efecto de `TouchControls` y criterio de salir y volver.                                                          |
 | Cambiar `mousemove` por pointer events rompe el control con ratón de BLOQUE BUSTER.                 | Verificación explícita en escritorio en el paso 4 y criterio de aceptación.                                                            |
 | El servidor de desarrollo en la red local puede bloquear recursos por origen (`allowedDevOrigins`). | Si la prueba en móvil real falla por eso, se añade el origen en `next.config.ts` dentro del paso 6; no afecta a producción.            |
